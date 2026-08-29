@@ -1,0 +1,61 @@
+{
+  "data": {
+    "changes": [
+      {
+        "sequence": 106,
+        "commit_revision": 106,
+        "entity": "transaction",
+        "operation": "upsert",
+        "id": "txn_demo0003",
+        "revision": 1,
+        "value": {
+          "id": "txn_demo0003",
+          "dataset_id": "ds_demo0001",
+          "type": "expense",
+          "amount_minor": 2580,
+          "currency": "CNY",
+          "occurred_at": "2030-01-16T12:30:00+08:00",
+          "book_id": "book_demo0001",
+          "account_id": "acc_demo0002",
+          "from_account_id": null,
+          "to_account_id": null,
+          "category_id": "cat_demofood",
+          "tag_ids": ["tag_demo0001"],
+          "payee": "Synthetic Noodle Shop",
+          "note": "Created by public golden fixture",
+          "excluded_from_budget": false,
+          "excluded_from_income_expense": false,
+          "source": {
+            "kind": "automation",
+            "client_id": "automation_fixture",
+            "external_id": "fixture_notification_0003",
+            "confidence": 0.99,
+            "rule_id": null
+          },
+          "revision": 1,
+          "created_at": "2030-01-16T12:30:01+08:00",
+          "updated_at": "2030-01-16T12:30:01+08:00",
+          "deleted_at": null
+        },
+        "deleted_at": null
+      },
+      {
+        "sequence": 107,
+        "commit_revision": 107,
+        "entity": "tag",
+        "operation": "delete",
+        "id": "tag_demo0001",
+        "revision": 2,
+        "value": null,
+        "deleted_at": "2030-01-16T12:35:00+08:00"
+      }
+    ],
+    "next_cursor": "cursor_fixture_window_108_page_2",
+    "has_more": true,
+    "until_knowledge": 108
+  },
+  "meta": {
+    "request_id": "req_fixturechange1",
+    "server_knowledge": 109
+  }
+}

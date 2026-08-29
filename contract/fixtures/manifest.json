@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "file": "capabilities.response.json",
+      "schema": "../schemas/responses.schema.json#/$defs/CapabilitiesEnvelope"
+    },
+    {
+      "file": "bootstrap.response.json",
+      "schema": "../schemas/change-feed.schema.json#/$defs/BootstrapEnvelope"
+    },
+    {
+      "file": "create-transaction.request.json",
+      "schema": "../schemas/requests.schema.json#/$defs/TransactionCreate"
+    },
+    {
+      "file": "create-transaction.response.json",
+      "schema": "../schemas/responses.schema.json#/$defs/TransactionEnvelope"
+    },
+    {
+      "file": "update-transaction.request.json",
+      "schema": "../schemas/requests.schema.json#/$defs/TransactionPatch"
+    },
+    {
+      "file": "draft-create.request.json",
+      "schema": "../schemas/requests.schema.json#/$defs/DraftCreate"
+    },
+    {
+      "file": "draft-preview.response.json",
+      "schema": "../schemas/responses.schema.json#/$defs/DraftPreviewEnvelope"
+    },
+    {
+      "file": "change-feed-page-1.response.json",
+      "schema": "../schemas/change-feed.schema.json#/$defs/ChangeFeedEnvelope"
+    },
+    {
+      "file": "change-feed-page-2.response.json",
+      "schema": "../schemas/change-feed.schema.json#/$defs/ChangeFeedEnvelope"
+    },
+    {
+      "file": "errors/revision-conflict.response.json",
+      "schema": "../schemas/common.schema.json#/$defs/ErrorEnvelope"
+    },
+    {
+      "file": "errors/idempotency-conflict.response.json",
+      "schema": "../schemas/common.schema.json#/$defs/ErrorEnvelope"
+    },
+    {
+      "file": "errors/cursor-expired.response.json",
+      "schema": "../schemas/common.schema.json#/$defs/ErrorEnvelope"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "CURSOR_EXPIRED",
+    "message": "The synthetic cursor is outside retained history; bootstrap again.",
+    "request_id": "req_fixtureerror03",
+    "details": {
+      "bootstrap_required": true
+    }
+  }
+}

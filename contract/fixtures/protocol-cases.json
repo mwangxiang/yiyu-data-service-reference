@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "create-first-execution",
+      "operation_id": "createTransaction",
+      "request_fixture": "create-transaction.request.json",
+      "headers": {
+        "Idempotency-Key": "fixture:create:transaction:0003"
+      },
+      "expected": {
+        "status": 201,
+        "idempotency_replayed": false,
+        "resource_id": "txn_demo0003",
+        "revision": 1
+      }
+    },
+    {
+      "name": "create-same-key-same-content-replay",
+      "operation_id": "createTransaction",
+      "request_fixture": "create-transaction.request.json",
+      "headers": {
+        "Idempotency-Key": "fixture:create:transaction:0003"
+      },
+      "expected": {
+        "status": 201,
+        "idempotency_replayed": true,
+        "resource_id": "txn_demo0003",
+        "revision": 1,
+        "no_second_change": true
+      }
+    },
+    {
+      "name": "create-same-key-different-content-conflict",
+      "operation_id": "createTransaction",
+      "request_fixture": "create-transaction.request.json",
+      "mutations": {
+        "/amount_minor": 9999
+      },
+      "headers": {
+        "Idempotency-Key": "fixture:create:transaction:0003"
+      },
+      "expected": {
+        "status": 409,
+        "error_code": "IDEMPOTENCY_CONFLICT",
+        "no_change": true
+      }
+    },
+    {
+      "name": "patch-current-revision",
+      "operation_id": "updateTransaction",
+      "request_fixture": "update-transaction.request.json",
+      "headers": {
+        "If-Match": "\"txn_demo0003:1\""
+      },
+      "expected": {
+        "status": 200,
+        "resource_id": "txn_demo0003",
+        "revision": 2,
+        "etag": "\"txn_demo0003:2\""
+      }
+    },
+    {
+      "name": "patch-stale-revision",
+      "operation_id": "updateTransaction",
+      "request_fixture": "update-transaction.request.json",
+      "headers": {
+        "If-Match": "\"txn_demo0003:1\""
+      },
+      "given_current_revision": 2,
+      "expected": {
+        "status": 412,
+        "error_code": "REVISION_CONFLICT",
+        "no_change": true
+      }
+    },
+    {
+      "name": "change-window-is-frozen",
+      "operation_id": "pullChanges",
+      "pages": [
+        "change-feed-page-1.response.json",
+        "change-feed-page-2.response.json"
+      ],
+      "expected": {
+        "until_knowledge": 108,
+        "ordered_sequences": [106, 107, 108],
+        "deferred_server_knowledge": 109,
+        "duplicates": 0
+      }
+    }
+  ]
+}

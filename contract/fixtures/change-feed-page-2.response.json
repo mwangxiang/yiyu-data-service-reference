@@ -1,0 +1,23 @@
+{
+  "data": {
+    "changes": [
+      {
+        "sequence": 108,
+        "commit_revision": 108,
+        "entity": "transaction",
+        "operation": "delete",
+        "id": "txn_demo0001",
+        "revision": 2,
+        "value": null,
+        "deleted_at": "2030-01-16T12:40:00+08:00"
+      }
+    ],
+    "next_cursor": "cursor_fixture_after_window_108",
+    "has_more": false,
+    "until_knowledge": 108
+  },
+  "meta": {
+    "request_id": "req_fixturechange2",
+    "server_knowledge": 109
+  }
+}

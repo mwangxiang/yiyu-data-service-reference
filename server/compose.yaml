@@ -1,0 +1,17 @@
+services:
+  yiyu-data-service:
+    build: .
+    restart: unless-stopped
+    environment:
+      YIYU_DATABASE_PATH: /data/yiyu.sqlite3
+      YIYU_BOOTSTRAP_TOKEN: ${YIYU_BOOTSTRAP_TOKEN:?set a long random token}
+      YIYU_BOOTSTRAP_SCOPES: ledger.read,transactions.create,transactions.update,transactions.delete,transactions.draft.write,audit.read
+      YIYU_CURSOR_SECRET: ${YIYU_CURSOR_SECRET:?set a different long random secret}
+      YIYU_SEED_DEMO: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - yiyu-data:/data
+
+volumes:
+  yiyu-data:

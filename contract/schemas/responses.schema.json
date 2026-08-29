@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/yiyu/v1/responses.schema.json",
+  "title": "YiYu Data Service v1 response envelopes",
+  "$defs": {
+    "NullablePageCursor": {
+      "oneOf": [
+        { "$ref": "common.schema.json#/$defs/Cursor" },
+        { "type": "null" }
+      ]
+    },
+    "CapabilitiesData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "schema_version", "features", "supported_transaction_types", "supported_scopes", "limits"],
+      "properties": {
+        "api_version": { "const": "v1" },
+        "schema_version": { "const": 1 },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["reference_crud", "transaction_crud", "soft_delete_restore", "draft_confirmation", "transaction_batches", "change_feed", "conflicts", "audit"]
+          }
+        },
+        "supported_transaction_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "entities.schema.json#/$defs/TransactionType" }
+        },
+        "supported_scopes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_page_size", "max_batch_operations", "idempotency_retention_days", "transaction_tombstone_retention_days"],
+          "properties": {
+            "max_page_size": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "max_batch_operations": { "type": "integer", "minimum": 1, "maximum": 500 },
+            "idempotency_retention_days": { "type": "integer", "minimum": 30 },
+            "transaction_tombstone_retention_days": { "type": "integer", "minimum": 90 }
+          }
+        }
+      }
+    },
+    "CapabilitiesEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/CapabilitiesData" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "DatasetEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "entities.schema.json#/$defs/Dataset" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "DatasetListEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["datasets"],
+          "properties": {
+            "datasets": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Dataset" } }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "BookEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "entities.schema.json#/$defs/Book" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "BookListEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["books", "next_cursor", "has_more"],
+          "properties": {
+            "books": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Book" } },
+            "next_cursor": { "$ref": "#/$defs/NullablePageCursor" },
+            "has_more": { "type": "boolean" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "AccountEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "entities.schema.json#/$defs/Account" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "AccountListEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["accounts", "next_cursor", "has_more"],
+          "properties": {
+            "accounts": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Account" } },
+            "next_cursor": { "$ref": "#/$defs/NullablePageCursor" },
+            "has_more": { "type": "boolean" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "CategoryEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "entities.schema.json#/$defs/Category" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "CategoryListEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["categories", "next_cursor", "has_more"],
+          "properties": {
+            "categories": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Category" } },
+            "next_cursor": { "$ref": "#/$defs/NullablePageCursor" },
+            "has_more": { "type": "boolean" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "TagEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "entities.schema.json#/$defs/Tag" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "TagListEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tags", "next_cursor", "has_more"],
+          "properties": {
+            "tags": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Tag" } },
+            "next_cursor": { "$ref": "#/$defs/NullablePageCursor" },
+            "has_more": { "type": "boolean" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "TransactionEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "entities.schema.json#/$defs/Transaction" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "TransactionListEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["transactions", "next_cursor", "has_more"],
+          "properties": {
+            "transactions": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Transaction" } },
+            "next_cursor": { "$ref": "#/$defs/NullablePageCursor" },
+            "has_more": { "type": "boolean" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "DraftEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "entities.schema.json#/$defs/Draft" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "DraftListEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["drafts", "next_cursor", "has_more"],
+          "properties": {
+            "drafts": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Draft" } },
+            "next_cursor": { "$ref": "#/$defs/NullablePageCursor" },
+            "has_more": { "type": "boolean" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "FieldDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "before", "after"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^/" },
+        "before": {},
+        "after": {}
+      }
+    },
+    "DraftPreviewData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["draft", "normalized", "diff", "warnings", "missing_fields", "confirmation_token", "confirmation_expires_at"],
+      "properties": {
+        "draft": { "$ref": "entities.schema.json#/$defs/Draft" },
+        "normalized": {
+          "oneOf": [
+            { "$ref": "requests.schema.json#/$defs/TransactionCreate" },
+            { "$ref": "requests.schema.json#/$defs/TransactionPatch" },
+            { "$ref": "requests.schema.json#/$defs/DeleteCommand" }
+          ]
+        },
+        "diff": { "type": "array", "items": { "$ref": "#/$defs/FieldDiff" } },
+        "warnings": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "missing_fields": { "type": "array", "uniqueItems": true, "items": { "type": "string", "maxLength": 120 } },
+        "confirmation_token": { "type": ["string", "null"], "minLength": 24, "maxLength": 4096 },
+        "confirmation_expires_at": { "$ref": "common.schema.json#/$defs/NullableTimestamp" }
+      }
+    },
+    "DraftPreviewEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/DraftPreviewData" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "BatchItemResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["client_operation_id", "status", "transaction", "error"],
+      "properties": {
+        "client_operation_id": { "type": "string", "minLength": 8, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["previewed", "committed", "failed"] },
+        "transaction": {
+          "oneOf": [
+            { "$ref": "entities.schema.json#/$defs/Transaction" },
+            { "type": "null" }
+          ]
+        },
+        "error": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/Error" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "BatchEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "atomic", "items"],
+          "properties": {
+            "mode": { "type": "string", "enum": ["preview", "commit"] },
+            "atomic": { "type": "boolean" },
+            "items": { "type": "array", "items": { "$ref": "#/$defs/BatchItemResult" } }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "ConflictEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "entities.schema.json#/$defs/Conflict" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "ConflictListEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["conflicts", "next_cursor", "has_more"],
+          "properties": {
+            "conflicts": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Conflict" } },
+            "next_cursor": { "$ref": "#/$defs/NullablePageCursor" },
+            "has_more": { "type": "boolean" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "AuditListEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["audit_events", "next_cursor", "has_more"],
+          "properties": {
+            "audit_events": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/AuditEvent" } },
+            "next_cursor": { "$ref": "#/$defs/NullablePageCursor" },
+            "has_more": { "type": "boolean" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    }
+  }
+}

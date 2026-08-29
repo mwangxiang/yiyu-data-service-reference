@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/yiyu/v1/change-feed.schema.json",
+  "title": "YiYu Data Service v1 bootstrap and incremental change feed",
+  "$defs": {
+    "EntityType": {
+      "type": "string",
+      "enum": ["dataset", "book", "account", "category", "tag", "transaction", "transaction_draft", "conflict"]
+    },
+    "EntityValue": {
+      "oneOf": [
+        { "$ref": "entities.schema.json#/$defs/Dataset" },
+        { "$ref": "entities.schema.json#/$defs/Book" },
+        { "$ref": "entities.schema.json#/$defs/Account" },
+        { "$ref": "entities.schema.json#/$defs/Category" },
+        { "$ref": "entities.schema.json#/$defs/Tag" },
+        { "$ref": "entities.schema.json#/$defs/Transaction" },
+        { "$ref": "entities.schema.json#/$defs/Draft" },
+        { "$ref": "entities.schema.json#/$defs/Conflict" }
+      ]
+    },
+    "UpsertChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "commit_revision", "entity", "operation", "id", "revision", "value", "deleted_at"],
+      "properties": {
+        "sequence": { "$ref": "common.schema.json#/$defs/Knowledge" },
+        "commit_revision": { "$ref": "common.schema.json#/$defs/Knowledge" },
+        "entity": { "$ref": "#/$defs/EntityType" },
+        "operation": { "const": "upsert" },
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "value": { "$ref": "#/$defs/EntityValue" },
+        "deleted_at": { "type": "null" }
+      }
+    },
+    "DeleteChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "commit_revision", "entity", "operation", "id", "revision", "value", "deleted_at"],
+      "properties": {
+        "sequence": { "$ref": "common.schema.json#/$defs/Knowledge" },
+        "commit_revision": { "$ref": "common.schema.json#/$defs/Knowledge" },
+        "entity": { "$ref": "#/$defs/EntityType" },
+        "operation": { "const": "delete" },
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "value": { "type": "null" },
+        "deleted_at": { "$ref": "common.schema.json#/$defs/Timestamp" }
+      }
+    },
+    "Change": {
+      "oneOf": [
+        { "$ref": "#/$defs/UpsertChange" },
+        { "$ref": "#/$defs/DeleteChange" }
+      ]
+    },
+    "ChangeFeedData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changes", "next_cursor", "has_more", "until_knowledge"],
+      "properties": {
+        "changes": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": { "$ref": "#/$defs/Change" }
+        },
+        "next_cursor": { "$ref": "common.schema.json#/$defs/Cursor" },
+        "has_more": { "type": "boolean" },
+        "until_knowledge": { "$ref": "common.schema.json#/$defs/Knowledge" }
+      }
+    },
+    "ChangeFeedEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/ChangeFeedData" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    },
+    "BootstrapData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "books", "accounts", "categories", "tags", "transactions", "drafts", "conflicts", "next_cursor", "until_knowledge"],
+      "properties": {
+        "dataset": { "$ref": "entities.schema.json#/$defs/Dataset" },
+        "books": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Book" } },
+        "accounts": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Account" } },
+        "categories": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Category" } },
+        "tags": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Tag" } },
+        "transactions": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Transaction" } },
+        "drafts": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Draft" } },
+        "conflicts": { "type": "array", "items": { "$ref": "entities.schema.json#/$defs/Conflict" } },
+        "next_cursor": { "$ref": "common.schema.json#/$defs/Cursor" },
+        "until_knowledge": { "$ref": "common.schema.json#/$defs/Knowledge" }
+      }
+    },
+    "BootstrapEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/BootstrapData" },
+        "meta": { "$ref": "common.schema.json#/$defs/Meta" }
+      }
+    }
+  }
+}

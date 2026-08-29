@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/yiyu/v1/requests.schema.json",
+  "title": "YiYu Data Service v1 request models",
+  "$defs": {
+    "BookCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "currency"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "currency": { "$ref": "common.schema.json#/$defs/Currency" },
+        "archived": { "type": "boolean", "default": false },
+        "sort_order": { "type": "integer", "minimum": 0, "default": 0 }
+      }
+    },
+    "BookPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "archived": { "type": "boolean" },
+        "sort_order": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "AccountCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "currency"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kind": { "$ref": "entities.schema.json#/$defs/Account/properties/kind" },
+        "currency": { "$ref": "common.schema.json#/$defs/Currency" },
+        "opening_balance_minor": { "$ref": "common.schema.json#/$defs/SignedAmountMinor" },
+        "credit_limit_minor": { "$ref": "common.schema.json#/$defs/SignedAmountMinor" },
+        "note": { "type": ["string", "null"], "maxLength": 4000 },
+        "archived": { "type": "boolean", "default": false },
+        "sort_order": { "type": "integer", "minimum": 0, "default": 0 }
+      }
+    },
+    "AccountPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kind": { "$ref": "entities.schema.json#/$defs/Account/properties/kind" },
+        "credit_limit_minor": { "$ref": "common.schema.json#/$defs/SignedAmountMinor" },
+        "note": { "type": ["string", "null"], "maxLength": 4000 },
+        "archived": { "type": "boolean" },
+        "sort_order": { "type": "integer", "minimum": 0 }
+      },
+      "description": "Derived balance fields cannot be patched through this generic resource operation."
+    },
+    "CategoryCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "direction", "parent_id"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "direction": { "$ref": "entities.schema.json#/$defs/Category/properties/direction" },
+        "parent_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "archived": { "type": "boolean", "default": false },
+        "sort_order": { "type": "integer", "minimum": 0, "default": 0 }
+      }
+    },
+    "CategoryPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "direction": { "$ref": "entities.schema.json#/$defs/Category/properties/direction" },
+        "parent_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "archived": { "type": "boolean" },
+        "sort_order": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "TagCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "color": { "type": ["string", "null"], "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "archived": { "type": "boolean", "default": false },
+        "sort_order": { "type": "integer", "minimum": 0, "default": 0 }
+      }
+    },
+    "TagPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "color": { "type": ["string", "null"], "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "archived": { "type": "boolean" },
+        "sort_order": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "TransactionCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type", "amount_minor", "currency", "occurred_at", "book_id",
+        "account_id", "from_account_id", "to_account_id", "category_id",
+        "tag_ids", "excluded_from_budget", "excluded_from_income_expense", "source"
+      ],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "type": { "$ref": "entities.schema.json#/$defs/TransactionType" },
+        "amount_minor": { "$ref": "common.schema.json#/$defs/AmountMinor" },
+        "currency": { "$ref": "common.schema.json#/$defs/Currency" },
+        "occurred_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "book_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "account_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "from_account_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "to_account_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "category_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "tag_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 64,
+          "items": { "$ref": "common.schema.json#/$defs/ResourceId" }
+        },
+        "payee": { "type": ["string", "null"], "maxLength": 240 },
+        "note": { "type": ["string", "null"], "maxLength": 4000 },
+        "excluded_from_budget": { "type": "boolean" },
+        "excluded_from_income_expense": { "type": "boolean" },
+        "source": { "$ref": "common.schema.json#/$defs/Source" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "const": "transfer" } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "account_id": { "type": "null" },
+              "from_account_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+              "to_account_id": { "$ref": "common.schema.json#/$defs/ResourceId" }
+            }
+          },
+          "else": {
+            "properties": {
+              "account_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+              "from_account_id": { "type": "null" },
+              "to_account_id": { "type": "null" }
+            }
+          }
+        }
+      ]
+    },
+    "TransactionPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "type": { "$ref": "entities.schema.json#/$defs/TransactionType" },
+        "amount_minor": { "$ref": "common.schema.json#/$defs/AmountMinor" },
+        "currency": { "$ref": "common.schema.json#/$defs/Currency" },
+        "occurred_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "book_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "account_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "from_account_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "to_account_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "category_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "tag_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 64,
+          "items": { "$ref": "common.schema.json#/$defs/ResourceId" }
+        },
+        "payee": { "type": ["string", "null"], "maxLength": 240 },
+        "note": { "type": ["string", "null"], "maxLength": 4000 },
+        "excluded_from_budget": { "type": "boolean" },
+        "excluded_from_income_expense": { "type": "boolean" }
+      },
+      "description": "The server validates the merged transaction, including transfer invariants."
+    },
+    "DeleteCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason": { "type": ["string", "null"], "maxLength": 240 }
+      }
+    },
+    "RestoreTransactionCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason": { "type": ["string", "null"], "maxLength": 240 }
+      }
+    },
+    "DraftCreate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operation", "target_type", "target_id", "expected_revision", "proposal"],
+          "properties": {
+            "operation": { "const": "create" },
+            "target_type": { "const": "transaction" },
+            "target_id": { "type": "null" },
+            "expected_revision": { "type": "null" },
+            "proposal": { "$ref": "#/$defs/TransactionCreate" },
+            "expires_at": { "$ref": "common.schema.json#/$defs/Timestamp" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operation", "target_type", "target_id", "expected_revision", "proposal"],
+          "properties": {
+            "operation": { "const": "update" },
+            "target_type": { "const": "transaction" },
+            "target_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+            "expected_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+            "proposal": { "$ref": "#/$defs/TransactionPatch" },
+            "expires_at": { "$ref": "common.schema.json#/$defs/Timestamp" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operation", "target_type", "target_id", "expected_revision", "proposal"],
+          "properties": {
+            "operation": { "const": "delete" },
+            "target_type": { "const": "transaction" },
+            "target_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+            "expected_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+            "proposal": { "$ref": "#/$defs/DeleteCommand" },
+            "expires_at": { "$ref": "common.schema.json#/$defs/Timestamp" }
+          }
+        }
+      ]
+    },
+    "DraftPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "proposal": { "type": "object", "minProperties": 1, "additionalProperties": true },
+        "expires_at": { "$ref": "common.schema.json#/$defs/Timestamp" }
+      }
+    },
+    "DraftCommit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["confirmation_token"],
+      "properties": {
+        "confirmation_token": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 4096,
+          "description": "Single-use opaque token returned by preview. Never log it."
+        }
+      }
+    },
+    "TransactionBatchOperation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["client_operation_id", "action", "create"],
+          "properties": {
+            "client_operation_id": { "type": "string", "minLength": 8, "maxLength": 200 },
+            "action": { "const": "create" },
+            "create": { "$ref": "#/$defs/TransactionCreate" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["client_operation_id", "action", "transaction_id", "expected_revision", "patch"],
+          "properties": {
+            "client_operation_id": { "type": "string", "minLength": 8, "maxLength": 200 },
+            "action": { "const": "update" },
+            "transaction_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+            "expected_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+            "patch": { "$ref": "#/$defs/TransactionPatch" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["client_operation_id", "action", "transaction_id", "expected_revision"],
+          "properties": {
+            "client_operation_id": { "type": "string", "minLength": 8, "maxLength": 200 },
+            "action": { "const": "delete" },
+            "transaction_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+            "expected_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+            "reason": { "type": ["string", "null"], "maxLength": 240 }
+          }
+        }
+      ]
+    },
+    "TransactionBatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "operations"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["preview", "commit"] },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": { "$ref": "#/$defs/TransactionBatchOperation" }
+        }
+      }
+    },
+    "ConflictResolve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "expected_current_revision"],
+      "properties": {
+        "strategy": { "type": "string", "enum": ["use_local", "use_current", "apply_patch"] },
+        "expected_current_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "patch": { "type": "object", "additionalProperties": true },
+        "reason": { "type": ["string", "null"], "maxLength": 240 }
+      },
+      "if": {
+        "properties": { "strategy": { "const": "apply_patch" } },
+        "required": ["strategy"]
+      },
+      "then": { "required": ["patch"] }
+    }
+  }
+}

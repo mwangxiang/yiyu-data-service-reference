@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "registry": "yiyu-data-service-scopes",
+  "version": 1,
+  "scopes": [
+    {
+      "name": "ledger.read",
+      "risk": "low",
+      "default_for_mcp": true,
+      "description": "Read datasets, books, account names, categories, tags, and basic transaction fields."
+    },
+    {
+      "name": "balances.read",
+      "risk": "sensitive",
+      "default_for_mcp": false,
+      "description": "Read balances, opening balances, credit limits, and reconciliation amounts."
+    },
+    {
+      "name": "notes.read",
+      "risk": "sensitive",
+      "default_for_mcp": false,
+      "description": "Read account and transaction notes."
+    },
+    {
+      "name": "transactions.draft.write",
+      "risk": "medium",
+      "default_for_mcp": true,
+      "description": "Create, edit, preview, and cancel transaction drafts without changing the ledger."
+    },
+    {
+      "name": "transactions.create",
+      "risk": "high",
+      "default_for_mcp": false,
+      "description": "Create committed transactions."
+    },
+    {
+      "name": "transactions.update",
+      "risk": "high",
+      "default_for_mcp": false,
+      "description": "Modify committed transactions with revision preconditions."
+    },
+    {
+      "name": "transactions.delete",
+      "risk": "critical",
+      "default_for_mcp": false,
+      "description": "Soft-delete and restore committed transactions."
+    },
+    {
+      "name": "transactions.auto_post",
+      "risk": "critical",
+      "default_for_mcp": false,
+      "description": "Permit policy-gated automatic posting; transactions.create is also required."
+    },
+    {
+      "name": "reference.write",
+      "risk": "high",
+      "default_for_mcp": false,
+      "description": "Create, update, deactivate, and soft-delete books, accounts, categories, and tags."
+    },
+    {
+      "name": "attachments.metadata.read",
+      "risk": "sensitive",
+      "default_for_mcp": false,
+      "description": "Read normal ledger attachment metadata, never file bytes."
+    },
+    {
+      "name": "attachments.content.read",
+      "risk": "critical",
+      "default_for_mcp": false,
+      "description": "Read normal ledger attachment content using short-lived object grants."
+    },
+    {
+      "name": "attachments.write",
+      "risk": "high",
+      "default_for_mcp": false,
+      "description": "Upload or remove normal ledger attachments."
+    },
+    {
+      "name": "audit.read",
+      "risk": "sensitive",
+      "default_for_mcp": false,
+      "description": "Read scope-filtered append-only audit events."
+    },
+    {
+      "name": "sync.conflicts.resolve",
+      "risk": "high",
+      "default_for_mcp": false,
+      "description": "Resolve explicit offline synchronization conflicts."
+    },
+    {
+      "name": "sync.client",
+      "risk": "critical",
+      "default_for_mcp": false,
+      "description": "Perform official Android/iOS bootstrap, change pull, and outbox synchronization."
+    },
+    {
+      "name": "vault.documents.metadata.read",
+      "risk": "critical",
+      "default_for_mcp": false,
+      "reserved": true,
+      "description": "Reserved for separately specified, redacted vault metadata."
+    },
+    {
+      "name": "vault.documents.content.read",
+      "risk": "critical",
+      "default_for_mcp": false,
+      "reserved": true,
+      "description": "Reserved for separately specified, one-time vault content access."
+    },
+    {
+      "name": "vault.documents.write",
+      "risk": "critical",
+      "default_for_mcp": false,
+      "reserved": true,
+      "description": "Reserved for a separate vault RFC; not used by this API."
+    }
+  ],
+  "constraints": [
+    "transactions.auto_post does not imply transactions.create",
+    "sync.client does not imply any vault.documents scope",
+    "ledger.read does not imply balances.read, notes.read, attachment, or audit scopes",
+    "default MCP grants never include committed delete, auto-post, attachment content, or vault access"
+  ]
+}

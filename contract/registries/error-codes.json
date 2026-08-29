@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "registry": "yiyu-data-service-error-codes",
+  "version": 1,
+  "errors": [
+    {
+      "code": "VALIDATION_FAILED",
+      "http_status": 400,
+      "retryable": false,
+      "meaning": "Request syntax or domain validation failed."
+    },
+    {
+      "code": "AUTHENTICATION_REQUIRED",
+      "http_status": 401,
+      "retryable": false,
+      "meaning": "No valid caller credential was presented."
+    },
+    {
+      "code": "SCOPE_REQUIRED",
+      "http_status": 403,
+      "retryable": false,
+      "meaning": "The credential lacks a required scope."
+    },
+    {
+      "code": "POLICY_DENIED",
+      "http_status": 403,
+      "retryable": false,
+      "meaning": "A server-side safety or auto-post policy denied the operation."
+    },
+    {
+      "code": "ATTACHMENT_ACCESS_DENIED",
+      "http_status": 403,
+      "retryable": false,
+      "meaning": "Attachment metadata or content is outside the granted scope."
+    },
+    {
+      "code": "NOT_FOUND",
+      "http_status": 404,
+      "retryable": false,
+      "meaning": "The requested resource does not exist or is not visible."
+    },
+    {
+      "code": "REVISION_CONFLICT",
+      "http_status": 412,
+      "retryable": false,
+      "meaning": "If-Match or expected_revision does not match current state."
+    },
+    {
+      "code": "IDEMPOTENCY_CONFLICT",
+      "http_status": 409,
+      "retryable": false,
+      "meaning": "An idempotency key was reused with different canonical content."
+    },
+    {
+      "code": "CONFIRMATION_REQUIRED",
+      "http_status": 428,
+      "retryable": false,
+      "meaning": "A valid service-issued confirmation token is required."
+    },
+    {
+      "code": "CONFIRMATION_EXPIRED",
+      "http_status": 410,
+      "retryable": false,
+      "meaning": "The confirmation token expired or was invalidated."
+    },
+    {
+      "code": "CURSOR_EXPIRED",
+      "http_status": 410,
+      "retryable": false,
+      "meaning": "The opaque change cursor is outside retained history; bootstrap again."
+    },
+    {
+      "code": "RATE_LIMITED",
+      "http_status": 429,
+      "retryable": true,
+      "meaning": "The caller exceeded a request or auto-post limit."
+    }
+  ]
+}

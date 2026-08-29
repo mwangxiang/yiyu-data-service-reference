@@ -1,0 +1,1280 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "YiYu Data Service API",
+    "version": "1.0.0-draft.1",
+    "summary": "Implementation-neutral read/write and synchronization contract for YiYu clients, CLI, MCP, and automation.",
+    "description": "Public proposal contract. It contains only synthetic examples and does not specify or expose any current app database, backup format, credential, or private endpoint. Normative behavior is defined in SEMANTICS.md.",
+    "license": {
+      "name": "Protocol proposal; license to be confirmed by upstream"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://ledger.example.com/api/v1",
+      "description": "Synthetic documentation server only"
+    }
+  ],
+  "tags": [
+    { "name": "Capabilities" },
+    { "name": "Datasets" },
+    { "name": "Books" },
+    { "name": "Accounts" },
+    { "name": "Categories" },
+    { "name": "Tags" },
+    { "name": "Transactions" },
+    { "name": "Drafts" },
+    { "name": "Sync" },
+    { "name": "Conflicts" },
+    { "name": "Audit" }
+  ],
+  "paths": {
+    "/capabilities": {
+      "get": {
+        "tags": ["Capabilities"],
+        "operationId": "getCapabilities",
+        "summary": "Discover supported v1 features and limits",
+        "security": [],
+        "x-required-scopes": [],
+        "responses": {
+          "200": { "$ref": "#/components/responses/CapabilitiesResponse" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/datasets": {
+      "get": {
+        "tags": ["Datasets"],
+        "operationId": "listDatasets",
+        "summary": "List datasets visible to the caller",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "responses": {
+          "200": { "$ref": "#/components/responses/DatasetListResponse" },
+          "401": { "$ref": "#/components/responses/AuthenticationRequired" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Datasets"],
+        "operationId": "getDataset",
+        "summary": "Get one dataset",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "responses": {
+          "200": { "$ref": "#/components/responses/DatasetResponse" },
+          "401": { "$ref": "#/components/responses/AuthenticationRequired" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/books": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Books"],
+        "operationId": "listBooks",
+        "summary": "List books",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "parameters": [
+          { "$ref": "#/components/parameters/PageCursor" },
+          { "$ref": "#/components/parameters/PageLimit" },
+          { "$ref": "#/components/parameters/IncludeDeleted" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/BookListResponse" },
+          "401": { "$ref": "#/components/responses/AuthenticationRequired" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" }
+        }
+      },
+      "post": {
+        "tags": ["Books"],
+        "operationId": "createBook",
+        "summary": "Create a book",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/BookCreate" },
+        "responses": {
+          "201": { "$ref": "#/components/responses/BookCreatedResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "401": { "$ref": "#/components/responses/AuthenticationRequired" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/books/{book_id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" },
+        { "$ref": "#/components/parameters/BookId" }
+      ],
+      "get": {
+        "tags": ["Books"],
+        "operationId": "getBook",
+        "summary": "Get a book",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "responses": {
+          "200": { "$ref": "#/components/responses/BookResponse" },
+          "401": { "$ref": "#/components/responses/AuthenticationRequired" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["Books"],
+        "operationId": "updateBook",
+        "summary": "Update a book with optimistic concurrency",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/BookPatch" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/BookResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      },
+      "delete": {
+        "tags": ["Books"],
+        "operationId": "deleteBook",
+        "summary": "Soft-delete an unreferenced book",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/BookResponse" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/accounts": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Accounts"],
+        "operationId": "listAccounts",
+        "summary": "List accounts; protected balance/note fields are scope-filtered",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "x-optional-scopes": ["balances.read", "notes.read"],
+        "parameters": [
+          { "$ref": "#/components/parameters/PageCursor" },
+          { "$ref": "#/components/parameters/PageLimit" },
+          { "$ref": "#/components/parameters/IncludeDeleted" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/AccountListResponse" },
+          "401": { "$ref": "#/components/responses/AuthenticationRequired" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" }
+        }
+      },
+      "post": {
+        "tags": ["Accounts"],
+        "operationId": "createAccount",
+        "summary": "Create an account",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/AccountCreate" },
+        "responses": {
+          "201": { "$ref": "#/components/responses/AccountCreatedResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/accounts/{account_id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" },
+        { "$ref": "#/components/parameters/AccountId" }
+      ],
+      "get": {
+        "tags": ["Accounts"],
+        "operationId": "getAccount",
+        "summary": "Get an account",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "x-optional-scopes": ["balances.read", "notes.read"],
+        "responses": {
+          "200": { "$ref": "#/components/responses/AccountResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["Accounts"],
+        "operationId": "updateAccount",
+        "summary": "Update account metadata; derived balance is not patchable",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/AccountPatch" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/AccountResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      },
+      "delete": {
+        "tags": ["Accounts"],
+        "operationId": "deleteAccount",
+        "summary": "Soft-delete an unreferenced account",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/AccountResponse" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/categories": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Categories"],
+        "operationId": "listCategories",
+        "summary": "List categories",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "parameters": [
+          { "$ref": "#/components/parameters/PageCursor" },
+          { "$ref": "#/components/parameters/PageLimit" },
+          { "$ref": "#/components/parameters/IncludeDeleted" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/CategoryListResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" }
+        }
+      },
+      "post": {
+        "tags": ["Categories"],
+        "operationId": "createCategory",
+        "summary": "Create a category",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/CategoryCreate" },
+        "responses": {
+          "201": { "$ref": "#/components/responses/CategoryCreatedResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/categories/{category_id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" },
+        { "$ref": "#/components/parameters/CategoryId" }
+      ],
+      "get": {
+        "tags": ["Categories"],
+        "operationId": "getCategory",
+        "summary": "Get a category",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "responses": {
+          "200": { "$ref": "#/components/responses/CategoryResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["Categories"],
+        "operationId": "updateCategory",
+        "summary": "Update a category",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/CategoryPatch" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/CategoryResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      },
+      "delete": {
+        "tags": ["Categories"],
+        "operationId": "deleteCategory",
+        "summary": "Soft-delete an unreferenced category",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/CategoryResponse" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/tags": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Tags"],
+        "operationId": "listTags",
+        "summary": "List tags",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "parameters": [
+          { "$ref": "#/components/parameters/PageCursor" },
+          { "$ref": "#/components/parameters/PageLimit" },
+          { "$ref": "#/components/parameters/IncludeDeleted" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TagListResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" }
+        }
+      },
+      "post": {
+        "tags": ["Tags"],
+        "operationId": "createTag",
+        "summary": "Create a tag",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/TagCreate" },
+        "responses": {
+          "201": { "$ref": "#/components/responses/TagCreatedResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/tags/{tag_id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" },
+        { "$ref": "#/components/parameters/TagId" }
+      ],
+      "get": {
+        "tags": ["Tags"],
+        "operationId": "getTag",
+        "summary": "Get a tag",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TagResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["Tags"],
+        "operationId": "updateTag",
+        "summary": "Update a tag",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/TagPatch" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/TagResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      },
+      "delete": {
+        "tags": ["Tags"],
+        "operationId": "deleteTag",
+        "summary": "Soft-delete a tag",
+        "security": [
+          { "oauth2": ["reference.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["reference.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TagResponse" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/transactions": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Transactions"],
+        "operationId": "listTransactions",
+        "summary": "Search and list transactions",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "x-optional-scopes": ["notes.read"],
+        "parameters": [
+          { "$ref": "#/components/parameters/PageCursor" },
+          { "$ref": "#/components/parameters/PageLimit" },
+          { "$ref": "#/components/parameters/IncludeDeleted" },
+          { "$ref": "#/components/parameters/OccurredFrom" },
+          { "$ref": "#/components/parameters/OccurredTo" },
+          { "$ref": "#/components/parameters/BookFilter" },
+          { "$ref": "#/components/parameters/AccountFilter" },
+          { "$ref": "#/components/parameters/CategoryFilter" },
+          { "$ref": "#/components/parameters/TransactionTypeFilter" },
+          { "$ref": "#/components/parameters/TextFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TransactionListResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" }
+        }
+      },
+      "post": {
+        "tags": ["Transactions"],
+        "operationId": "createTransaction",
+        "summary": "Create a committed transaction",
+        "description": "Automation also needs transactions.auto_post and a matching server policy; otherwise use a draft.",
+        "security": [
+          { "oauth2": ["transactions.create"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.create"],
+        "x-policy-scopes": ["transactions.auto_post"],
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/TransactionCreate" },
+        "responses": {
+          "201": { "$ref": "#/components/responses/TransactionCreatedResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "401": { "$ref": "#/components/responses/AuthenticationRequired" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/transactions/{transaction_id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" },
+        { "$ref": "#/components/parameters/TransactionId" }
+      ],
+      "get": {
+        "tags": ["Transactions"],
+        "operationId": "getTransaction",
+        "summary": "Get one transaction",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "x-optional-scopes": ["notes.read"],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TransactionResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["Transactions"],
+        "operationId": "updateTransaction",
+        "summary": "Update a transaction with optimistic concurrency",
+        "security": [
+          { "oauth2": ["transactions.update"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.update"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/TransactionPatch" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/TransactionResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      },
+      "delete": {
+        "tags": ["Transactions"],
+        "operationId": "deleteTransaction",
+        "summary": "Soft-delete a transaction",
+        "security": [
+          { "oauth2": ["transactions.delete"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.delete"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TransactionResponse" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/transactions/{transaction_id}/restore": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" },
+        { "$ref": "#/components/parameters/TransactionId" }
+      ],
+      "post": {
+        "tags": ["Transactions"],
+        "operationId": "restoreTransaction",
+        "summary": "Restore a soft-deleted transaction",
+        "security": [
+          { "oauth2": ["transactions.delete"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.delete"],
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "$ref": "#/components/parameters/IfMatch" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/RestoreTransaction" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/TransactionRestoredResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/transaction-batches": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "post": {
+        "tags": ["Transactions"],
+        "operationId": "executeTransactionBatch",
+        "summary": "Preview or atomically execute a transaction batch",
+        "security": [
+          { "oauth2": [] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes-by-item": {
+          "create": "transactions.create",
+          "update": "transactions.update",
+          "delete": "transactions.delete"
+        },
+        "x-required-scopes": [],
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/TransactionBatch" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/BatchResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/drafts": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Drafts"],
+        "operationId": "listDrafts",
+        "summary": "List transaction drafts",
+        "security": [
+          { "oauth2": ["transactions.draft.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.draft.write"],
+        "parameters": [
+          { "$ref": "#/components/parameters/PageCursor" },
+          { "$ref": "#/components/parameters/PageLimit" },
+          { "$ref": "#/components/parameters/DraftStatusFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/DraftListResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" }
+        }
+      },
+      "post": {
+        "tags": ["Drafts"],
+        "operationId": "createDraft",
+        "summary": "Create a transaction create/update/delete draft",
+        "security": [
+          { "oauth2": ["transactions.draft.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.draft.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/DraftCreate" },
+        "responses": {
+          "201": { "$ref": "#/components/responses/DraftCreatedResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/drafts/{draft_id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" },
+        { "$ref": "#/components/parameters/DraftId" }
+      ],
+      "get": {
+        "tags": ["Drafts"],
+        "operationId": "getDraft",
+        "summary": "Get a draft",
+        "security": [
+          { "oauth2": ["transactions.draft.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.draft.write"],
+        "responses": {
+          "200": { "$ref": "#/components/responses/DraftResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["Drafts"],
+        "operationId": "updateDraft",
+        "summary": "Update a pending draft and invalidate earlier confirmation tokens",
+        "security": [
+          { "oauth2": ["transactions.draft.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.draft.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/DraftPatch" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/DraftResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      },
+      "delete": {
+        "tags": ["Drafts"],
+        "operationId": "cancelDraft",
+        "summary": "Cancel a pending draft",
+        "security": [
+          { "oauth2": ["transactions.draft.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.draft.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": false },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IfMatch" },
+          { "$ref": "#/components/parameters/OptionalIdempotencyKey" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/DraftResponse" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/drafts/{draft_id}/preview": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" },
+        { "$ref": "#/components/parameters/DraftId" }
+      ],
+      "post": {
+        "tags": ["Drafts"],
+        "operationId": "previewDraft",
+        "summary": "Normalize and preview a draft, optionally issuing confirmation",
+        "security": [
+          { "oauth2": ["transactions.draft.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.draft.write"],
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/DraftPreviewResponse" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/drafts/{draft_id}/commit": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" },
+        { "$ref": "#/components/parameters/DraftId" }
+      ],
+      "post": {
+        "tags": ["Drafts"],
+        "operationId": "commitDraft",
+        "summary": "Commit a confirmed draft to the real ledger",
+        "security": [
+          { "oauth2": ["transactions.draft.write"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["transactions.draft.write"],
+        "x-command-scope-by-operation": {
+          "create": "transactions.create",
+          "update": "transactions.update",
+          "delete": "transactions.delete"
+        },
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "x-yiyu-revision": { "required": true },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "$ref": "#/components/parameters/IfMatch" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/DraftCommit" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/TransactionResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "410": { "$ref": "#/components/responses/ConfirmationExpired" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" },
+          "428": { "$ref": "#/components/responses/ConfirmationRequired" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/bootstrap": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Sync"],
+        "operationId": "bootstrapDataset",
+        "summary": "Get one consistent full snapshot and its next opaque cursor",
+        "security": [
+          { "oauth2": ["sync.client"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["sync.client"],
+        "x-optional-scopes": ["balances.read", "notes.read"],
+        "responses": {
+          "200": { "$ref": "#/components/responses/BootstrapResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/changes": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Sync"],
+        "operationId": "pullChanges",
+        "summary": "Pull a frozen-window page from the incremental change feed",
+        "security": [
+          { "oauth2": ["sync.client"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["sync.client"],
+        "x-optional-scopes": ["balances.read", "notes.read"],
+        "x-yiyu-change-feed": {
+          "cursor": "opaque-signed-versioned",
+          "ordering": ["commit_revision", "sequence"],
+          "freeze_field": "until_knowledge",
+          "expired_status": 410
+        },
+        "parameters": [
+          { "$ref": "#/components/parameters/RequiredChangeCursor" },
+          { "$ref": "#/components/parameters/ChangeLimit" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/ChangeFeedResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "410": { "$ref": "#/components/responses/CursorExpired" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/conflicts": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Conflicts"],
+        "operationId": "listConflicts",
+        "summary": "List explicit unresolved synchronization conflicts",
+        "security": [
+          { "oauth2": ["ledger.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["ledger.read"],
+        "parameters": [
+          { "$ref": "#/components/parameters/PageCursor" },
+          { "$ref": "#/components/parameters/PageLimit" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/ConflictListResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/conflicts/{conflict_id}/resolve": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" },
+        { "$ref": "#/components/parameters/ConflictId" }
+      ],
+      "post": {
+        "tags": ["Conflicts"],
+        "operationId": "resolveConflict",
+        "summary": "Resolve a conflict using an explicit strategy",
+        "security": [
+          { "oauth2": ["sync.conflicts.resolve"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["sync.conflicts.resolve"],
+        "x-yiyu-idempotency": { "supported": true, "required": true, "retention_days_min": 30 },
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "$ref": "#/components/requestBodies/ConflictResolve" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/ConflictResponse" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "403": { "$ref": "#/components/responses/ScopeOrPolicyDenied" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/IdempotencyConflict" },
+          "412": { "$ref": "#/components/responses/RevisionConflict" }
+        }
+      }
+    },
+    "/datasets/{dataset_id}/audit-events": {
+      "parameters": [
+        { "$ref": "#/components/parameters/DatasetId" }
+      ],
+      "get": {
+        "tags": ["Audit"],
+        "operationId": "listAuditEvents",
+        "summary": "List scope-filtered append-only audit events",
+        "security": [
+          { "oauth2": ["audit.read"] },
+          { "patAuth": [] }
+        ],
+        "x-required-scopes": ["audit.read"],
+        "parameters": [
+          { "$ref": "#/components/parameters/PageCursor" },
+          { "$ref": "#/components/parameters/PageLimit" },
+          { "$ref": "#/components/parameters/OccurredFrom" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/AuditListResponse" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "oauth2": {
+        "type": "oauth2",
+        "description": "OAuth 2.1 authorization code + PKCE for hosted or remote clients.",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://auth.example.com/oauth/authorize",
+            "tokenUrl": "https://auth.example.com/oauth/token",
+            "scopes": {
+              "ledger.read": "Read ordinary ledger data",
+              "balances.read": "Read balances and limits",
+              "notes.read": "Read notes",
+              "transactions.draft.write": "Manage non-committed transaction drafts",
+              "transactions.create": "Create committed transactions",
+              "transactions.update": "Update committed transactions",
+              "transactions.delete": "Soft-delete or restore committed transactions",
+              "transactions.auto_post": "Policy-gated automatic posting",
+              "reference.write": "Write books, accounts, categories, and tags",
+              "attachments.metadata.read": "Read normal attachment metadata",
+              "attachments.content.read": "Read normal attachment content",
+              "attachments.write": "Write normal attachments",
+              "audit.read": "Read audit events",
+              "sync.conflicts.resolve": "Resolve synchronization conflicts",
+              "sync.client": "Official device synchronization"
+            }
+          }
+        }
+      },
+      "patAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "PAT",
+        "description": "Self-hosted or local CLI personal access token. The server still enforces x-required-scopes."
+      }
+    },
+    "parameters": {
+      "DatasetId": { "name": "dataset_id", "in": "path", "required": true, "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" } },
+      "BookId": { "name": "book_id", "in": "path", "required": true, "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" } },
+      "AccountId": { "name": "account_id", "in": "path", "required": true, "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" } },
+      "CategoryId": { "name": "category_id", "in": "path", "required": true, "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" } },
+      "TagId": { "name": "tag_id", "in": "path", "required": true, "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" } },
+      "TransactionId": { "name": "transaction_id", "in": "path", "required": true, "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" } },
+      "DraftId": { "name": "draft_id", "in": "path", "required": true, "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" } },
+      "ConflictId": { "name": "conflict_id", "in": "path", "required": true, "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" } },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Non-secret client operation key. Retry an ambiguous request with the same value.",
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/IdempotencyKey" }
+      },
+      "OptionalIdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "Optional for this revision-protected mutation; when supplied, full replay/conflict semantics apply.",
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/IdempotencyKey" }
+      },
+      "IfMatch": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "description": "Current resource ETag in the form \"<resource_id>:<revision>\".",
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/ETag" }
+      },
+      "PageCursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "description": "Opaque ordinary-list pagination cursor.",
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/Cursor" }
+      },
+      "RequiredChangeCursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": true,
+        "description": "Opaque change cursor returned by bootstrap or an earlier change page.",
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/Cursor" }
+      },
+      "PageLimit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 }
+      },
+      "ChangeLimit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 500 }
+      },
+      "IncludeDeleted": {
+        "name": "include_deleted",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "boolean", "default": false }
+      },
+      "OccurredFrom": {
+        "name": "occurred_from",
+        "in": "query",
+        "required": false,
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/Timestamp" }
+      },
+      "OccurredTo": {
+        "name": "occurred_to",
+        "in": "query",
+        "required": false,
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/Timestamp" }
+      },
+      "BookFilter": {
+        "name": "book_id",
+        "in": "query",
+        "required": false,
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" }
+      },
+      "AccountFilter": {
+        "name": "account_id",
+        "in": "query",
+        "required": false,
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" }
+      },
+      "CategoryFilter": {
+        "name": "category_id",
+        "in": "query",
+        "required": false,
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/ResourceId" }
+      },
+      "TransactionTypeFilter": {
+        "name": "type",
+        "in": "query",
+        "required": false,
+        "schema": { "$ref": "./schemas/entities.schema.json#/$defs/TransactionType" }
+      },
+      "TextFilter": {
+        "name": "text",
+        "in": "query",
+        "required": false,
+        "description": "Case-insensitive implementation-defined search over permitted payee and note fields. Note content is searched only with notes.read.",
+        "schema": { "type": "string", "minLength": 1, "maxLength": 240 }
+      },
+      "DraftStatusFilter": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "string", "enum": ["pending", "committed", "cancelled", "expired"] }
+      }
+    },
+    "headers": {
+      "ETag": {
+        "description": "Current resource ID/revision precondition value.",
+        "schema": { "$ref": "./schemas/common.schema.json#/$defs/ETag" }
+      },
+      "IdempotencyReplayed": {
+        "description": "True when the stored first result was replayed without executing the command.",
+        "schema": { "type": "boolean" }
+      },
+      "RetryAfter": {
+        "description": "Seconds until a rate-limited caller should retry.",
+        "schema": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "requestBodies": {
+      "BookCreate": { "required": true, "content": { "application/json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/BookCreate" } } } },
+      "BookPatch": { "required": true, "content": { "application/merge-patch+json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/BookPatch" } } } },
+      "AccountCreate": { "required": true, "content": { "application/json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/AccountCreate" } } } },
+      "AccountPatch": { "required": true, "content": { "application/merge-patch+json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/AccountPatch" } } } },
+      "CategoryCreate": { "required": true, "content": { "application/json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/CategoryCreate" } } } },
+      "CategoryPatch": { "required": true, "content": { "application/merge-patch+json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/CategoryPatch" } } } },
+      "TagCreate": { "required": true, "content": { "application/json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/TagCreate" } } } },
+      "TagPatch": { "required": true, "content": { "application/merge-patch+json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/TagPatch" } } } },
+      "TransactionCreate": { "required": true, "content": { "application/json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/TransactionCreate" } } } },
+      "TransactionPatch": { "required": true, "content": { "application/merge-patch+json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/TransactionPatch" } } } },
+      "RestoreTransaction": { "required": false, "content": { "application/json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/RestoreTransactionCommand" } } } },
+      "TransactionBatch": { "required": true, "content": { "application/json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/TransactionBatch" } } } },
+      "DraftCreate": { "required": true, "content": { "application/json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/DraftCreate" } } } },
+      "DraftPatch": { "required": true, "content": { "application/merge-patch+json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/DraftPatch" } } } },
+      "DraftCommit": { "required": true, "content": { "application/json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/DraftCommit" } } } },
+      "ConflictResolve": { "required": true, "content": { "application/json": { "schema": { "$ref": "./schemas/requests.schema.json#/$defs/ConflictResolve" } } } }
+    },
+    "responses": {
+      "CapabilitiesResponse": { "description": "Supported features", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/CapabilitiesEnvelope" } } } },
+      "DatasetListResponse": { "description": "Visible datasets", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/DatasetListEnvelope" } } } },
+      "DatasetResponse": { "description": "Dataset", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/DatasetEnvelope" } } } },
+      "BookListResponse": { "description": "Books", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/BookListEnvelope" } } } },
+      "BookResponse": { "description": "Book", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/BookEnvelope" } } } },
+      "BookCreatedResponse": { "description": "Created book", "headers": { "ETag": { "$ref": "#/components/headers/ETag" }, "Idempotency-Replayed": { "$ref": "#/components/headers/IdempotencyReplayed" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/BookEnvelope" } } } },
+      "AccountListResponse": { "description": "Accounts", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/AccountListEnvelope" } } } },
+      "AccountResponse": { "description": "Account", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/AccountEnvelope" } } } },
+      "AccountCreatedResponse": { "description": "Created account", "headers": { "ETag": { "$ref": "#/components/headers/ETag" }, "Idempotency-Replayed": { "$ref": "#/components/headers/IdempotencyReplayed" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/AccountEnvelope" } } } },
+      "CategoryListResponse": { "description": "Categories", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/CategoryListEnvelope" } } } },
+      "CategoryResponse": { "description": "Category", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/CategoryEnvelope" } } } },
+      "CategoryCreatedResponse": { "description": "Created category", "headers": { "ETag": { "$ref": "#/components/headers/ETag" }, "Idempotency-Replayed": { "$ref": "#/components/headers/IdempotencyReplayed" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/CategoryEnvelope" } } } },
+      "TagListResponse": { "description": "Tags", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/TagListEnvelope" } } } },
+      "TagResponse": { "description": "Tag", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/TagEnvelope" } } } },
+      "TagCreatedResponse": { "description": "Created tag", "headers": { "ETag": { "$ref": "#/components/headers/ETag" }, "Idempotency-Replayed": { "$ref": "#/components/headers/IdempotencyReplayed" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/TagEnvelope" } } } },
+      "TransactionListResponse": { "description": "Transactions", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/TransactionListEnvelope" } } } },
+      "TransactionResponse": { "description": "Transaction", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/TransactionEnvelope" } } } },
+      "TransactionCreatedResponse": { "description": "Created transaction", "headers": { "ETag": { "$ref": "#/components/headers/ETag" }, "Idempotency-Replayed": { "$ref": "#/components/headers/IdempotencyReplayed" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/TransactionEnvelope" } } } },
+      "TransactionRestoredResponse": { "description": "Restored transaction", "headers": { "ETag": { "$ref": "#/components/headers/ETag" }, "Idempotency-Replayed": { "$ref": "#/components/headers/IdempotencyReplayed" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/TransactionEnvelope" } } } },
+      "BatchResponse": { "description": "Batch preview or commit result", "headers": { "Idempotency-Replayed": { "$ref": "#/components/headers/IdempotencyReplayed" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/BatchEnvelope" } } } },
+      "DraftListResponse": { "description": "Drafts", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/DraftListEnvelope" } } } },
+      "DraftResponse": { "description": "Draft", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/DraftEnvelope" } } } },
+      "DraftCreatedResponse": { "description": "Created draft", "headers": { "ETag": { "$ref": "#/components/headers/ETag" }, "Idempotency-Replayed": { "$ref": "#/components/headers/IdempotencyReplayed" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/DraftEnvelope" } } } },
+      "DraftPreviewResponse": { "description": "Normalized draft preview", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/DraftPreviewEnvelope" } } } },
+      "BootstrapResponse": { "description": "Consistent full dataset snapshot", "content": { "application/json": { "schema": { "$ref": "./schemas/change-feed.schema.json#/$defs/BootstrapEnvelope" } } } },
+      "ChangeFeedResponse": { "description": "Frozen-window incremental changes", "content": { "application/json": { "schema": { "$ref": "./schemas/change-feed.schema.json#/$defs/ChangeFeedEnvelope" } } } },
+      "ConflictListResponse": { "description": "Conflicts", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/ConflictListEnvelope" } } } },
+      "ConflictResponse": { "description": "Conflict state", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/ConflictEnvelope" } } } },
+      "AuditListResponse": { "description": "Append-only audit events", "content": { "application/json": { "schema": { "$ref": "./schemas/responses.schema.json#/$defs/AuditListEnvelope" } } } },
+      "ValidationFailed": { "description": "Validation failed", "x-error-codes": ["VALIDATION_FAILED"], "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } },
+      "AuthenticationRequired": { "description": "Authentication required", "x-error-codes": ["AUTHENTICATION_REQUIRED"], "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } },
+      "ScopeRequired": { "description": "Scope required", "x-error-codes": ["SCOPE_REQUIRED"], "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } },
+      "ScopeOrPolicyDenied": { "description": "Scope or policy denied", "x-error-codes": ["SCOPE_REQUIRED", "POLICY_DENIED"], "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } },
+      "NotFound": { "description": "Not found", "x-error-codes": ["NOT_FOUND"], "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } },
+      "RevisionConflict": { "description": "Revision precondition failed", "x-error-codes": ["REVISION_CONFLICT"], "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } },
+      "IdempotencyConflict": { "description": "Idempotency key reused with different content", "x-error-codes": ["IDEMPOTENCY_CONFLICT"], "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } },
+      "ConfirmationRequired": { "description": "Confirmation required", "x-error-codes": ["CONFIRMATION_REQUIRED"], "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } },
+      "ConfirmationExpired": { "description": "Confirmation expired", "x-error-codes": ["CONFIRMATION_EXPIRED"], "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } },
+      "CursorExpired": { "description": "Change cursor expired; bootstrap again", "x-error-codes": ["CURSOR_EXPIRED"], "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } },
+      "RateLimited": { "description": "Rate limited", "x-error-codes": ["RATE_LIMITED"], "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } }, "content": { "application/json": { "schema": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" } } } }
+    },
+    "schemas": {
+      "Dataset": { "$ref": "./schemas/entities.schema.json#/$defs/Dataset" },
+      "Book": { "$ref": "./schemas/entities.schema.json#/$defs/Book" },
+      "Account": { "$ref": "./schemas/entities.schema.json#/$defs/Account" },
+      "Category": { "$ref": "./schemas/entities.schema.json#/$defs/Category" },
+      "Tag": { "$ref": "./schemas/entities.schema.json#/$defs/Tag" },
+      "Transaction": { "$ref": "./schemas/entities.schema.json#/$defs/Transaction" },
+      "Draft": { "$ref": "./schemas/entities.schema.json#/$defs/Draft" },
+      "Conflict": { "$ref": "./schemas/entities.schema.json#/$defs/Conflict" },
+      "AuditEvent": { "$ref": "./schemas/entities.schema.json#/$defs/AuditEvent" },
+      "Change": { "$ref": "./schemas/change-feed.schema.json#/$defs/Change" },
+      "ErrorEnvelope": { "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope" }
+    }
+  }
+}

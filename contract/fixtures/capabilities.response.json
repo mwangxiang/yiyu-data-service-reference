@@ -1,0 +1,53 @@
+{
+  "data": {
+    "api_version": "v1",
+    "schema_version": 1,
+    "features": [
+      "reference_crud",
+      "transaction_crud",
+      "soft_delete_restore",
+      "draft_confirmation",
+      "transaction_batches",
+      "change_feed",
+      "conflicts",
+      "audit"
+    ],
+    "supported_transaction_types": [
+      "expense",
+      "income",
+      "transfer",
+      "refund",
+      "reimbursement",
+      "receivable",
+      "payable",
+      "adjustment"
+    ],
+    "supported_scopes": [
+      "ledger.read",
+      "balances.read",
+      "notes.read",
+      "transactions.draft.write",
+      "transactions.create",
+      "transactions.update",
+      "transactions.delete",
+      "transactions.auto_post",
+      "reference.write",
+      "attachments.metadata.read",
+      "attachments.content.read",
+      "attachments.write",
+      "audit.read",
+      "sync.conflicts.resolve",
+      "sync.client"
+    ],
+    "limits": {
+      "max_page_size": 500,
+      "max_batch_operations": 500,
+      "idempotency_retention_days": 30,
+      "transaction_tombstone_retention_days": 90
+    }
+  },
+  "meta": {
+    "request_id": "req_fixturecap01",
+    "server_knowledge": 0
+  }
+}

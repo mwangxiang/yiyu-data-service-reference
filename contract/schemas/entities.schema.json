@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/yiyu/v1/entities.schema.json",
+  "title": "YiYu Data Service v1 entities",
+  "$defs": {
+    "MutableResourceFields": {
+      "type": "object",
+      "required": ["revision", "created_at", "updated_at", "deleted_at"],
+      "properties": {
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "updated_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "deleted_at": { "$ref": "common.schema.json#/$defs/NullableTimestamp" }
+      }
+    },
+    "Dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "default_currency", "timezone", "schema_version", "revision", "created_at", "updated_at", "deleted_at"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "default_currency": { "$ref": "common.schema.json#/$defs/Currency" },
+        "timezone": { "type": "string", "minLength": 1, "maxLength": 64, "examples": ["Asia/Shanghai"] },
+        "schema_version": { "const": 1 },
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "updated_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "deleted_at": { "$ref": "common.schema.json#/$defs/NullableTimestamp" }
+      }
+    },
+    "Book": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "dataset_id", "name", "currency", "archived", "sort_order", "revision", "created_at", "updated_at", "deleted_at"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "dataset_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "currency": { "$ref": "common.schema.json#/$defs/Currency" },
+        "archived": { "type": "boolean" },
+        "sort_order": { "type": "integer", "minimum": 0 },
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "updated_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "deleted_at": { "$ref": "common.schema.json#/$defs/NullableTimestamp" }
+      }
+    },
+    "Account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "dataset_id", "name", "kind", "currency", "archived", "sort_order", "revision", "created_at", "updated_at", "deleted_at"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "dataset_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kind": {
+          "type": "string",
+          "enum": ["cash", "bank", "debit_card", "credit_card", "deposit", "investment", "loan", "receivable", "payable", "other"]
+        },
+        "currency": { "$ref": "common.schema.json#/$defs/Currency" },
+        "archived": { "type": "boolean" },
+        "sort_order": { "type": "integer", "minimum": 0 },
+        "balance_minor": {
+          "$ref": "common.schema.json#/$defs/SignedAmountMinor",
+          "description": "Derived field, omitted unless balances.read is granted."
+        },
+        "opening_balance_minor": {
+          "$ref": "common.schema.json#/$defs/SignedAmountMinor",
+          "description": "Omitted unless balances.read is granted."
+        },
+        "credit_limit_minor": {
+          "$ref": "common.schema.json#/$defs/SignedAmountMinor",
+          "description": "Omitted unless balances.read is granted."
+        },
+        "note": {
+          "type": ["string", "null"],
+          "maxLength": 4000,
+          "description": "Omitted unless notes.read is granted."
+        },
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "updated_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "deleted_at": { "$ref": "common.schema.json#/$defs/NullableTimestamp" }
+      }
+    },
+    "Category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "dataset_id", "name", "direction", "parent_id", "archived", "sort_order", "revision", "created_at", "updated_at", "deleted_at"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "dataset_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "direction": { "type": "string", "enum": ["expense", "income", "both"] },
+        "parent_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "archived": { "type": "boolean" },
+        "sort_order": { "type": "integer", "minimum": 0 },
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "updated_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "deleted_at": { "$ref": "common.schema.json#/$defs/NullableTimestamp" }
+      }
+    },
+    "Tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "dataset_id", "name", "color", "archived", "sort_order", "revision", "created_at", "updated_at", "deleted_at"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "dataset_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "color": { "type": ["string", "null"], "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "archived": { "type": "boolean" },
+        "sort_order": { "type": "integer", "minimum": 0 },
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "updated_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "deleted_at": { "$ref": "common.schema.json#/$defs/NullableTimestamp" }
+      }
+    },
+    "TransactionType": {
+      "type": "string",
+      "enum": ["expense", "income", "transfer", "refund", "reimbursement", "receivable", "payable", "adjustment"]
+    },
+    "Transaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "dataset_id", "type", "amount_minor", "currency", "occurred_at",
+        "book_id", "account_id", "from_account_id", "to_account_id", "category_id",
+        "tag_ids", "excluded_from_budget", "excluded_from_income_expense", "source",
+        "revision", "created_at", "updated_at", "deleted_at"
+      ],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "dataset_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "type": { "$ref": "#/$defs/TransactionType" },
+        "amount_minor": { "$ref": "common.schema.json#/$defs/AmountMinor" },
+        "currency": { "$ref": "common.schema.json#/$defs/Currency" },
+        "occurred_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "book_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "account_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "from_account_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "to_account_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "category_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "tag_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 64,
+          "items": { "$ref": "common.schema.json#/$defs/ResourceId" }
+        },
+        "payee": { "type": ["string", "null"], "maxLength": 240 },
+        "note": {
+          "type": ["string", "null"],
+          "maxLength": 4000,
+          "description": "Omitted unless notes.read is granted."
+        },
+        "excluded_from_budget": { "type": "boolean" },
+        "excluded_from_income_expense": { "type": "boolean" },
+        "source": { "$ref": "common.schema.json#/$defs/Source" },
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "updated_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "deleted_at": { "$ref": "common.schema.json#/$defs/NullableTimestamp" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "const": "transfer" } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "account_id": { "type": "null" },
+              "from_account_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+              "to_account_id": { "$ref": "common.schema.json#/$defs/ResourceId" }
+            }
+          },
+          "else": {
+            "properties": {
+              "account_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+              "from_account_id": { "type": "null" },
+              "to_account_id": { "type": "null" }
+            }
+          }
+        }
+      ]
+    },
+    "DraftOperation": {
+      "type": "string",
+      "enum": ["create", "update", "delete"]
+    },
+    "Draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "dataset_id", "operation", "target_type", "target_id",
+        "expected_revision", "proposal", "status", "content_hash", "expires_at",
+        "revision", "created_at", "updated_at", "deleted_at"
+      ],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "dataset_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "operation": { "$ref": "#/$defs/DraftOperation" },
+        "target_type": { "const": "transaction" },
+        "target_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ResourceId" },
+            { "type": "null" }
+          ]
+        },
+        "expected_revision": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/Revision" },
+            { "type": "null" }
+          ]
+        },
+        "proposal": { "type": "object", "additionalProperties": true },
+        "status": { "type": "string", "enum": ["pending", "committed", "cancelled", "expired"] },
+        "content_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "expires_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "updated_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "deleted_at": { "$ref": "common.schema.json#/$defs/NullableTimestamp" }
+      }
+    },
+    "Conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "dataset_id", "entity_type", "entity_id", "base_revision", "current_revision", "local_value", "current_value", "status", "created_at", "resolved_at"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "dataset_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "entity_type": { "type": "string", "enum": ["book", "account", "category", "tag", "transaction"] },
+        "entity_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "base_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "current_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "local_value": { "type": "object", "additionalProperties": true },
+        "current_value": { "type": "object", "additionalProperties": true },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "resolved_at": { "$ref": "common.schema.json#/$defs/NullableTimestamp" }
+      }
+    },
+    "AuditEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "dataset_id", "actor_type", "actor_id", "action", "entity_type", "entity_id", "before_revision", "after_revision", "request_id", "idempotency_key_hash", "source_kind", "reason", "occurred_at"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "dataset_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "actor_type": { "type": "string", "enum": ["user", "device", "oauth_client", "service_account", "system"] },
+        "actor_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "entity_type": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entity_id": { "$ref": "common.schema.json#/$defs/ResourceId" },
+        "before_revision": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/Revision" },
+            { "type": "null" }
+          ]
+        },
+        "after_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "request_id": { "$ref": "common.schema.json#/$defs/RequestId" },
+        "idempotency_key_hash": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+        "source_kind": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reason": { "type": ["string", "null"], "maxLength": 240 },
+        "occurred_at": { "$ref": "common.schema.json#/$defs/Timestamp" }
+      }
+    }
+  }
+}

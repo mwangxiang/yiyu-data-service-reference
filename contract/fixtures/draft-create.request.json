@@ -1,0 +1,30 @@
+{
+  "operation": "create",
+  "target_type": "transaction",
+  "target_id": null,
+  "expected_revision": null,
+  "proposal": {
+    "type": "expense",
+    "amount_minor": 880,
+    "currency": "CNY",
+    "occurred_at": "2030-01-16T08:00:00+08:00",
+    "book_id": "book_demo0001",
+    "account_id": "acc_demo0001",
+    "from_account_id": null,
+    "to_account_id": null,
+    "category_id": "cat_demofood",
+    "tag_ids": ["tag_demo0001"],
+    "payee": "Synthetic Breakfast",
+    "note": "Uncommitted synthetic proposal",
+    "excluded_from_budget": false,
+    "excluded_from_income_expense": false,
+    "source": {
+      "kind": "mcp",
+      "client_id": "mcp_fixture",
+      "external_id": "fixture_draft_event_0001",
+      "confidence": 0.91,
+      "rule_id": null
+    }
+  },
+  "expires_at": "2030-01-16T09:00:00+08:00"
+}

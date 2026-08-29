@@ -1,0 +1,24 @@
+{
+  "id": "txn_demo0003",
+  "type": "expense",
+  "amount_minor": 2580,
+  "currency": "CNY",
+  "occurred_at": "2030-01-16T12:30:00+08:00",
+  "book_id": "book_demo0001",
+  "account_id": "acc_demo0002",
+  "from_account_id": null,
+  "to_account_id": null,
+  "category_id": "cat_demofood",
+  "tag_ids": ["tag_demo0001"],
+  "payee": "Synthetic Noodle Shop",
+  "note": "Created by public golden fixture",
+  "excluded_from_budget": false,
+  "excluded_from_income_expense": false,
+  "source": {
+    "kind": "automation",
+    "client_id": "automation_fixture",
+    "external_id": "fixture_notification_0003",
+    "confidence": 0.99,
+    "rule_id": null
+  }
+}

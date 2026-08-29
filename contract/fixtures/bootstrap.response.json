@@ -1,0 +1,213 @@
+{
+  "data": {
+    "dataset": {
+      "id": "ds_demo0001",
+      "name": "Synthetic Demo Ledger",
+      "default_currency": "CNY",
+      "timezone": "Asia/Shanghai",
+      "schema_version": 1,
+      "revision": 1,
+      "created_at": "2030-01-01T09:00:00+08:00",
+      "updated_at": "2030-01-01T09:00:00+08:00",
+      "deleted_at": null
+    },
+    "books": [
+      {
+        "id": "book_demo0001",
+        "dataset_id": "ds_demo0001",
+        "name": "Synthetic Daily Book",
+        "currency": "CNY",
+        "archived": false,
+        "sort_order": 0,
+        "revision": 1,
+        "created_at": "2030-01-01T09:01:00+08:00",
+        "updated_at": "2030-01-01T09:01:00+08:00",
+        "deleted_at": null
+      }
+    ],
+    "accounts": [
+      {
+        "id": "acc_demo0001",
+        "dataset_id": "ds_demo0001",
+        "name": "Example Cash",
+        "kind": "cash",
+        "currency": "CNY",
+        "archived": false,
+        "sort_order": 0,
+        "balance_minor": 87655,
+        "opening_balance_minor": 100000,
+        "note": "Synthetic fixture account; not a real wallet.",
+        "revision": 2,
+        "created_at": "2030-01-01T09:02:00+08:00",
+        "updated_at": "2030-01-15T12:05:00+08:00",
+        "deleted_at": null
+      },
+      {
+        "id": "acc_demo0002",
+        "dataset_id": "ds_demo0001",
+        "name": "Example Card ending 0000",
+        "kind": "credit_card",
+        "currency": "CNY",
+        "archived": false,
+        "sort_order": 1,
+        "balance_minor": -4567,
+        "opening_balance_minor": 0,
+        "credit_limit_minor": 1000000,
+        "note": "Synthetic fixture card; no real account number.",
+        "revision": 2,
+        "created_at": "2030-01-01T09:03:00+08:00",
+        "updated_at": "2030-01-15T12:05:00+08:00",
+        "deleted_at": null
+      }
+    ],
+    "categories": [
+      {
+        "id": "cat_demofood",
+        "dataset_id": "ds_demo0001",
+        "name": "Synthetic Meals",
+        "direction": "expense",
+        "parent_id": null,
+        "archived": false,
+        "sort_order": 0,
+        "revision": 1,
+        "created_at": "2030-01-01T09:04:00+08:00",
+        "updated_at": "2030-01-01T09:04:00+08:00",
+        "deleted_at": null
+      },
+      {
+        "id": "cat_demoincome",
+        "dataset_id": "ds_demo0001",
+        "name": "Synthetic Income",
+        "direction": "income",
+        "parent_id": null,
+        "archived": false,
+        "sort_order": 1,
+        "revision": 1,
+        "created_at": "2030-01-01T09:05:00+08:00",
+        "updated_at": "2030-01-01T09:05:00+08:00",
+        "deleted_at": null
+      }
+    ],
+    "tags": [
+      {
+        "id": "tag_demo0001",
+        "dataset_id": "ds_demo0001",
+        "name": "Synthetic Fixture",
+        "color": "#6699CC",
+        "archived": false,
+        "sort_order": 0,
+        "revision": 1,
+        "created_at": "2030-01-01T09:06:00+08:00",
+        "updated_at": "2030-01-01T09:06:00+08:00",
+        "deleted_at": null
+      }
+    ],
+    "transactions": [
+      {
+        "id": "txn_demo0001",
+        "dataset_id": "ds_demo0001",
+        "type": "expense",
+        "amount_minor": 12345,
+        "currency": "CNY",
+        "occurred_at": "2030-01-15T12:00:00+08:00",
+        "book_id": "book_demo0001",
+        "account_id": "acc_demo0001",
+        "from_account_id": null,
+        "to_account_id": null,
+        "category_id": "cat_demofood",
+        "tag_ids": ["tag_demo0001"],
+        "payee": "Synthetic Cafe",
+        "note": "Golden fixture only",
+        "excluded_from_budget": false,
+        "excluded_from_income_expense": false,
+        "source": {
+          "kind": "cli",
+          "client_id": "client_fixture",
+          "external_id": "fixture_event_0001",
+          "confidence": 1,
+          "rule_id": null
+        },
+        "revision": 1,
+        "created_at": "2030-01-15T12:01:00+08:00",
+        "updated_at": "2030-01-15T12:01:00+08:00",
+        "deleted_at": null
+      },
+      {
+        "id": "txn_demo0002",
+        "dataset_id": "ds_demo0001",
+        "type": "transfer",
+        "amount_minor": 4567,
+        "currency": "CNY",
+        "occurred_at": "2030-01-15T12:05:00+08:00",
+        "book_id": "book_demo0001",
+        "account_id": null,
+        "from_account_id": "acc_demo0001",
+        "to_account_id": "acc_demo0002",
+        "category_id": null,
+        "tag_ids": ["tag_demo0001"],
+        "payee": null,
+        "note": "Synthetic transfer fixture",
+        "excluded_from_budget": true,
+        "excluded_from_income_expense": true,
+        "source": {
+          "kind": "android_app",
+          "client_id": "device_fixture_android",
+          "external_id": "fixture_event_0002",
+          "confidence": null,
+          "rule_id": null
+        },
+        "revision": 1,
+        "created_at": "2030-01-15T12:05:30+08:00",
+        "updated_at": "2030-01-15T12:05:30+08:00",
+        "deleted_at": null
+      }
+    ],
+    "drafts": [
+      {
+        "id": "draft_demo01",
+        "dataset_id": "ds_demo0001",
+        "operation": "create",
+        "target_type": "transaction",
+        "target_id": null,
+        "expected_revision": null,
+        "proposal": {
+          "type": "expense",
+          "amount_minor": 880,
+          "currency": "CNY",
+          "occurred_at": "2030-01-16T08:00:00+08:00",
+          "book_id": "book_demo0001",
+          "account_id": "acc_demo0001",
+          "from_account_id": null,
+          "to_account_id": null,
+          "category_id": "cat_demofood",
+          "tag_ids": ["tag_demo0001"],
+          "payee": "Synthetic Breakfast",
+          "note": "Uncommitted synthetic proposal",
+          "excluded_from_budget": false,
+          "excluded_from_income_expense": false,
+          "source": {
+            "kind": "mcp",
+            "client_id": "mcp_fixture",
+            "external_id": "fixture_draft_event_0001",
+            "confidence": 0.91,
+            "rule_id": null
+          }
+        },
+        "status": "pending",
+        "content_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "expires_at": "2030-01-16T09:00:00+08:00",
+        "revision": 1,
+        "created_at": "2030-01-16T08:01:00+08:00",
+        "updated_at": "2030-01-16T08:01:00+08:00",
+        "deleted_at": null
+      }
+    ],
+    "conflicts": [],
+    "next_cursor": "cursor_fixture_bootstrap_knowledge_105",
+    "until_knowledge": 105
+  },
+  "meta": {
+    "request_id": "req_fixtureboot01",
+    "server_knowledge": 105
+  }
+}

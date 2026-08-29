@@ -1,0 +1,77 @@
+{
+  "data": {
+    "draft": {
+      "id": "draft_demo01",
+      "dataset_id": "ds_demo0001",
+      "operation": "create",
+      "target_type": "transaction",
+      "target_id": null,
+      "expected_revision": null,
+      "proposal": {
+        "type": "expense",
+        "amount_minor": 880,
+        "currency": "CNY",
+        "occurred_at": "2030-01-16T08:00:00+08:00",
+        "book_id": "book_demo0001",
+        "account_id": "acc_demo0001",
+        "from_account_id": null,
+        "to_account_id": null,
+        "category_id": "cat_demofood",
+        "tag_ids": ["tag_demo0001"],
+        "payee": "Synthetic Breakfast",
+        "note": "Uncommitted synthetic proposal",
+        "excluded_from_budget": false,
+        "excluded_from_income_expense": false,
+        "source": {
+          "kind": "mcp",
+          "client_id": "mcp_fixture",
+          "external_id": "fixture_draft_event_0001",
+          "confidence": 0.91,
+          "rule_id": null
+        }
+      },
+      "status": "pending",
+      "content_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "expires_at": "2030-01-16T09:00:00+08:00",
+      "revision": 1,
+      "created_at": "2030-01-16T08:01:00+08:00",
+      "updated_at": "2030-01-16T08:01:00+08:00",
+      "deleted_at": null
+    },
+    "normalized": {
+      "type": "expense",
+      "amount_minor": 880,
+      "currency": "CNY",
+      "occurred_at": "2030-01-16T08:00:00+08:00",
+      "book_id": "book_demo0001",
+      "account_id": "acc_demo0001",
+      "from_account_id": null,
+      "to_account_id": null,
+      "category_id": "cat_demofood",
+      "tag_ids": ["tag_demo0001"],
+      "payee": "Synthetic Breakfast",
+      "note": "Uncommitted synthetic proposal",
+      "excluded_from_budget": false,
+      "excluded_from_income_expense": false,
+      "source": {
+        "kind": "mcp",
+        "client_id": "mcp_fixture",
+        "external_id": "fixture_draft_event_0001",
+        "confidence": 0.91,
+        "rule_id": null
+      }
+    },
+    "diff": [
+      { "path": "/amount_minor", "before": null, "after": 880 },
+      { "path": "/account_id", "before": null, "after": "acc_demo0001" }
+    ],
+    "warnings": [],
+    "missing_fields": [],
+    "confirmation_token": "fixture_confirmation_token_not_a_credential_0001",
+    "confirmation_expires_at": "2030-01-16T08:11:00+08:00"
+  },
+  "meta": {
+    "request_id": "req_fixturepreview1",
+    "server_knowledge": 105
+  }
+}

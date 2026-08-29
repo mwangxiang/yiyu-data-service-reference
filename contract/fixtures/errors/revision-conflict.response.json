@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "REVISION_CONFLICT",
+    "message": "Synthetic transaction changed after the supplied revision.",
+    "request_id": "req_fixtureerror01",
+    "details": {
+      "expected_revision": 1,
+      "current_revision": 2,
+      "current_etag": "\"txn_demo0003:2\"",
+      "changed_paths": ["/amount_minor"]
+    }
+  }
+}
